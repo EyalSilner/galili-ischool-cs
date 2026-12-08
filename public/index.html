@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>יסודות מדעי המחשב · בית ספר גלילי</title>
+<style>
+:root{--navy:#14213d;--teal:#14918d;--ink:#1b2333;--muted:#5b667a;--bg:#f4f6fb;--card:#fff;--gold:#f2b705}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Assistant",Arial,sans-serif}
+header{background:var(--navy);color:#fff;padding:clamp(36px,6vw,72px) max(5vw,18px) clamp(40px,6vw,80px)}
+header .in,main{max-width:1000px;margin:0 auto}
+.school{font-size:17px;color:#9fd8d5;margin:0 0 8px;font-weight:600}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.1;margin:0 0 12px;text-wrap:balance}
+header p{margin:0;font-size:18px;color:#d6dcea}
+main{padding:clamp(28px,4vw,48px) max(5vw,18px) 64px}
+h2{font-size:24px;margin:0 0 18px}
+.list{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+a.card{display:flex;gap:16px;align-items:center;background:var(--card);border-radius:16px;padding:18px 20px;text-decoration:none;color:inherit;box-shadow:0 2px 10px rgba(20,33,61,.08);border:2px solid transparent;transition:border-color .2s,transform .2s}
+a.card:hover,a.card:focus-visible{border-color:var(--teal);transform:translateY(-2px);outline:none}
+.ico{flex:none;width:64px;height:64px;border-radius:14px;background:var(--navy);display:grid;place-items:center}
+.card h3{margin:0 0 4px;font-size:19px;line-height:1.3}
+.card p{margin:0;color:var(--muted);font-size:15px}
+.tag{display:inline-block;margin-top:6px;font-size:13px;color:var(--teal);font-weight:700}
+footer{text-align:center;color:var(--muted);font-size:14px;padding:0 18px 32px}
+@media (prefers-reduced-motion:reduce){a.card{transition:none}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<header><div class="in">
+  <p class="school">בית ספר גלילי</p>
+  <h1>יסודות מדעי המחשב · כיתה י'</h1>
+  <p>חומרי תרגול לכיתה: מצגות עם פתרונות, תרגילים וחידות.</p>
+</div></header>
+<main>
+  <h2>חומרי לימוד</h2>
+  <div class="list">
+    <a class="card" href="hanukkah/">
+      <span class="ico" aria-hidden="true"><svg width="46" height="40" viewBox="0 0 46 40"><g fill="#f2b705"><rect x="2" y="22" width="42" height="3" rx="1.5"/><path d="M5 25h36l-6 6H11z"/><rect x="21.5" y="25" width="3" height="10"/><rect x="15" y="35" width="16" height="3" rx="1.5"/></g><g fill="#fff"><rect x="3.5" y="13" width="2.4" height="9"/><rect x="8.5" y="13" width="2.4" height="9"/><rect x="13.5" y="13" width="2.4" height="9"/><rect x="18.5" y="13" width="2.4" height="9"/><rect x="21.8" y="8" width="2.4" height="14"/><rect x="25.1" y="13" width="2.4" height="9"/><rect x="30.1" y="13" width="2.4" height="9"/><rect x="35.1" y="13" width="2.4" height="9"/><rect x="40.1" y="13" width="2.4" height="9"/></g><g fill="#fdba2c"><ellipse cx="4.7" cy="10.5" rx="1.3" ry="2"/><ellipse cx="9.7" cy="10.5" rx="1.3" ry="2"/><ellipse cx="14.7" cy="10.5" rx="1.3" ry="2"/><ellipse cx="19.7" cy="10.5" rx="1.3" ry="2"/><ellipse cx="23" cy="5.5" rx="1.3" ry="2"/><ellipse cx="26.3" cy="10.5" rx="1.3" ry="2"/><ellipse cx="31.3" cy="10.5" rx="1.3" ry="2"/><ellipse cx="36.3" cy="10.5" rx="1.3" ry="2"/><ellipse cx="41.3" cy="10.5" rx="1.3" ry="2"/></g></svg></span>
+      <span><h3>תירגול משתנים והדפסות לחנוכה</h3>
+      <p>17 תרגילים ושאלת רשות, עם פתרונות שנחשפים בשתי לחיצות.</p>
+      <span class="tag">מצגת · C#</span></span>
+    </a>
+  </div>
+</main>
+<footer>בית ספר גלילי · יסודות מדעי המחשב</footer>
+</body>
+</html>

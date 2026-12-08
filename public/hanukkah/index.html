@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>תירגול משתנים והדפסות לחנוכה</title>
+<style>
+/*
+VOICE: a classroom slideshow - the deck itself, nothing around it.
+IDEA: a projector screen: slides fill the window, dark letterbox, quiet controls that fade away.
+PICTURE: the slides (pictures of the PowerPoint deck), with the two-click reveal and an animated closing slide.
+COLOUR and TYPE: near-black letterbox; controls in the deck's navy and teal; Arial like the deck.
+LAYOUT: 16:9 stage centred; a slim control bar at the bottom that appears on mouse move or touch.
+*/
+:root{color-scheme:dark;--bg:#0b0f1a;--bar:rgba(20,30,60,.86);--ink:#f3f6ff;--accent:#14918d}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.4 Arial,"Liberation Sans",sans-serif;overflow:hidden}
+#wrap{position:fixed;inset:0;display:grid;place-items:center;touch-action:manipulation;-webkit-user-select:none;user-select:none;cursor:pointer}
+#stage{position:relative;width:min(100vw,calc(100vh*16/9));aspect-ratio:16/9;background:#fff;overflow:hidden;container-type:inline-size}
+#stage img{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-user-drag:none;pointer-events:none}
+#stage img.in{animation:fade .35s ease-out both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+#fx{position:absolute;inset:0;pointer-events:none}
+#fx .p{position:absolute;transform-origin:50% 50%}
+#fx svg{width:100%;height:100%;display:block;overflow:visible}
+/* closing slide effects (timing copied from the PowerPoint slide) */
+.burst{animation:burst var(--d) linear var(--w) infinite both}
+@keyframes burst{0%{transform:scale(0);opacity:1}45%{opacity:1}100%{transform:scale(1);opacity:0}}
+.zoom{animation:zoom .5s ease-out var(--w) both}
+@keyframes zoom{from{transform:scale(0)}to{transform:scale(1)}}
+.spin{width:100%;height:100%;animation:spin 4s linear var(--w2) infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.flame{border-radius:50% 50% 45% 45%/60% 60% 40% 40%;background:radial-gradient(ellipse at 50% 70%,#fff7c2 0 28%,#fdba2c 55%,#f97316 100%);box-shadow:0 0 1.2cqi .25cqi rgba(253,186,44,.55);transform-origin:50% 90%;animation:light .3s ease-out var(--w) both,flick var(--f) ease-in-out calc(var(--w) + .3s) infinite alternate}
+@keyframes light{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes flick{from{transform:scale(1,1)}to{transform:scale(.88,1.14)}}
+#bar{position:fixed;inset-inline:0;bottom:0;display:flex;justify-content:center;padding:10px;pointer-events:none;transition:opacity .3s}
+#bar.off{opacity:0}
+#bar .in{display:flex;align-items:center;gap:6px;background:var(--bar);border-radius:999px;padding:6px 8px;pointer-events:auto;box-shadow:0 4px 18px rgba(0,0,0,.35)}
+#bar button{font:inherit;font-size:15px;color:var(--ink);background:transparent;border:0;border-radius:999px;min-width:44px;height:44px;padding:0 14px;cursor:pointer}
+#bar button:hover{background:rgba(255,255,255,.12)}
+#bar button:focus-visible{outline:2px solid #7dd3fc;outline-offset:2px}
+#bar button:disabled{opacity:.35;cursor:default}
+#count{padding:0 10px;font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#tip{position:fixed;top:14px;inset-inline:0;margin:auto;width:max-content;max-width:92vw;background:var(--bar);padding:10px 18px;border-radius:12px;font-size:15px;transition:opacity .6s;pointer-events:none;text-align:center}
+#tip.off{opacity:0}
+@media (max-width:600px){#bar button{padding:0 10px}#count{padding:0 4px;font-size:14px}}
+@media (prefers-reduced-motion:reduce){#stage img.in,.burst,.zoom,.spin,.flame{animation:none!important}}
+</style>
+</head>
+<body oncontextmenu="return false">
+<div id="wrap" aria-label="מצגת – לחצו כדי להתקדם"><div id="stage"><div id="fx"></div></div></div>
+<div id="tip">לחיצה על השקף, רווח או חץ ימינה – השלב הבא · חץ שמאלה – חזרה</div>
+<div id="bar"><div class="in">
+  <button id="prev" title="הקודם">‹ הקודם</button>
+  <span id="count" aria-live="polite"></span>
+  <button id="next" title="הבא">הבא ›</button>
+  <button id="fs" title="מסך מלא">⛶ מסך מלא</button>
+</div></div>
+<script>
+{
+// ---- deck: each slide is a list of pictures (states); exercise slides: covered -> "one more click" -> answer
+const S=[];
+S.push(['s01']);S.push(['s02']);
+for(let i=3;i<=20;i++){const n=String(i).padStart(2,'0');S.push(['s'+n+'a','s'+n+'b','s'+n+'c'])}
+S.push(['s21bg']);
+const FINAL=S.length-1;
+const src=k=>'img/'+k+'.webp';
+
+const stage=document.getElementById('stage'),fx=document.getElementById('fx');
+const cnt=document.getElementById('count'),bPrev=document.getElementById('prev'),bNext=document.getElementById('next');
+let slide=0,step=0,cur=null;
+
+// preload
+const cache={};
+function load(k){if(!cache[k]){const im=new Image();im.decoding='async';im.src=src(k);cache[k]=im}return cache[k]}
+function preloadAround(){for(let s=slide;s<Math.min(S.length,slide+3);s++)S[s].forEach(load)}
+setTimeout(()=>S.flat().forEach(load),1500);
+
+// closing-slide animation (positions in inches on a 13.333 x 7.5 slide)
+const W=13.333,H=7.5;
+function star(n,ri,fill){let p=[];for(let i=0;i<2*n;i++){const r=i%2?ri:1,a=Math.PI*i/n-Math.PI/2;p.push((50+50*r*Math.cos(a)).toFixed(2)+','+(50+50*r*Math.sin(a)).toFixed(2))}
+  return '<svg viewBox="0 0 100 100"><polygon points="'+p.join(' ')+'" fill="#'+fill+'"/></svg>'}
+function box(x,y,w,h){return 'left:'+(x/W*100)+'%;top:'+(y/H*100)+'%;width:'+(w/W*100)+'%;height:'+(h/H*100)+'%;'}
+const BIG=[[0.55,5.05,1.45,400,2400],[1.95,4.8,1.7,1000,2700],[3.7,5.45,1.25,1600,3000]];
+const FW=[[0.35,0.25,1.6,'FF4D6D',900,1400],[5.2,0.15,1.1,'4CC9F0',1320,1600],[11.65,0.1,1.2,'FFD23F',1740,1800],[8.0,5.3,1.4,'80ED99',2160,1400],[5.4,5.75,1.2,'C77DFF',2580,1600],[11.4,5.0,1.3,'FF9F1C',3000,1800]];
+const TW=[[4.6,1.15,300,1100],[7.4,0.5,677,1231],[9.4,0.55,1054,1362],[8.6,0.35,1431,1493],[6.3,5.3,1808,1624],[6.9,6.6,2185,1755],[10.1,6.3,662,1186],[9.2,5.6,1039,1317],[0.4,2.2,1416,1448],[3.6,0.9,1793,1579]];
+const FL=[0.67,1.09,1.51,1.93,2.35,2.77,3.19,3.61,4.03];
+function finale(){
+  let h='';
+  FL.forEach((x,i)=>{const k=i===4?0:(i<4?i+1:i);const y=i===4?2.05:2.37;
+    h+='<div class="p flame" style="'+box(x,y,0.15,0.27)+'--w:'+(400+k*380)+'ms;--f:'+(420+(k%3)*70)+'ms"></div>'});
+  FW.forEach(f=>h+='<div class="p burst" style="'+box(f[0],f[1],f[2],f[2])+'--w:'+f[4]+'ms;--d:'+f[5]+'ms">'+star(24,0.375,f[3])+'</div>');
+  TW.forEach(t=>h+='<div class="p burst" style="'+box(t[0],t[1],0.32,0.32)+'--w:'+t[2]+'ms;--d:'+t[3]+'ms">'+star(5,0.382,'FFFFFF')+'</div>');
+  BIG.forEach(b=>h+='<div class="p zoom" style="'+box(b[0],b[1],b[2],b[2])+'--w:'+b[3]+'ms"><div class="spin" style="--w2:'+(b[4]-b[3])+'ms">'+star(5,0.382,'FFD23F')+'</div></div>');
+  fx.innerHTML=h;
+}
+
+function show(fade){
+  const k=S[slide][step];
+  const im=document.createElement('img');im.alt='';im.draggable=false;im.src=src(k);
+  if(fade)im.className='in';
+  stage.insertBefore(im,fx);
+  const old=cur;cur=im;
+  const done=()=>{if(old&&old.parentNode)old.remove()};
+  if(fade)im.addEventListener('animationend',done,{once:true});else done();
+  setTimeout(done,600);
+  if(slide===FINAL&&step===0)finale();else fx.innerHTML='';
+  cnt.textContent='שקף '+(slide+1)+' מתוך '+S.length;
+  bPrev.disabled=slide===0&&step===0;bNext.disabled=slide===FINAL;
+  try{history.replaceState(null,'','#slide-'+(slide+1))}catch(e){}
+  preloadAround();
+}
+function next(){if(step<S[slide].length-1){step++;show(true)}else if(slide<FINAL){slide++;step=0;show(false)}}
+function prev(){if(step>0){step--;show(false)}else if(slide>0){slide--;step=S[slide].length-1;show(false)}}
+function go(n){slide=Math.max(0,Math.min(FINAL,n));step=0;show(false)}
+
+document.getElementById('wrap').addEventListener('click',next);
+bNext.addEventListener('click',e=>{e.stopPropagation();if(slide<FINAL){slide++;step=0;show(false)}});
+bPrev.addEventListener('click',e=>{e.stopPropagation();if(slide>0){slide--;step=0;show(false)}});
+document.getElementById('fs').addEventListener('click',e=>{e.stopPropagation();
+  try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})}catch(err){}});
+document.addEventListener('keydown',e=>{
+  const k=e.key;
+  if([' ','Enter','ArrowRight','ArrowDown','PageDown','n'].includes(k)){e.preventDefault();next()}
+  else if(['ArrowLeft','ArrowUp','PageUp','Backspace','p'].includes(k)){e.preventDefault();prev()}
+  else if(k==='Home'){go(0)}else if(k==='End'){go(FINAL)}
+  else if(k==='f'||k==='F'){document.getElementById('fs').click()}
+});
+// controls fade away when idle
+const bar=document.getElementById('bar');let idle;
+function wake(){bar.classList.remove('off');clearTimeout(idle);idle=setTimeout(()=>bar.classList.add('off'),2500)}
+['mousemove','touchstart','keydown'].forEach(t=>document.addEventListener(t,wake,{passive:true}));wake();
+setTimeout(()=>document.getElementById('tip').classList.add('off'),5000);
+
+const m=/^#slide-(\d+)$/.exec(location.hash||'');
+if(m)slide=Math.max(0,Math.min(FINAL,+m[1]-1));
+show(false);
+}
+</script>
+</body>
+</html>
